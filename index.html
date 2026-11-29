@@ -1,0 +1,229 @@
+<!DOCTYPE html>
+<html lang="en" class="dark">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>AI Photo Editor</title>
+<link rel="stylesheet" href="styles.css">
+<script defer src="https://cdn.jsdelivr.net/npm/@pollinations/ui@0.1.0-alpha.20/dist/connect.js"></script>
+<script defer src="pollinations.js"></script>
+<script defer src="app.js"></script>
+</head>
+<body>
+
+<header class="site-header">
+  <h1>AI Photo Editor</h1>
+  <div class="auth">
+    <polli-connect app-key="pk_8amAqLdUIxoqJrRt"></polli-connect>
+  </div>
+</header>
+
+<nav class="tabs" role="tablist" aria-label="Sections">
+  <button role="tab" id="tab-t2i" data-tab="t2i" aria-controls="panel-t2i" aria-selected="true">Text to image</button>
+  <button role="tab" id="tab-i2i" data-tab="i2i" aria-controls="panel-i2i" aria-selected="false">Image to image</button>
+  <button role="tab" id="tab-rates" data-tab="rates" aria-controls="panel-rates" aria-selected="false">Rates</button>
+</nav>
+
+<main>
+
+  <section id="panel-t2i" role="tabpanel" aria-labelledby="tab-t2i">
+    <div class="panel-inner">
+      <label for="model-t2i">Model</label>
+      <select id="model-t2i"></select>
+      <dl class="prices" id="price-t2i"></dl>
+
+      <label for="prompt-t2i">Prompt</label>
+      <textarea id="prompt-t2i" placeholder="Describe the image you want…"></textarea>
+
+      <div class="field-row">
+        <label for="size-t2i">Resolution
+          <select id="size-t2i">
+            <option value="512x512" selected>Square · 512 × 512</option>
+            <option value="512x768">Portrait · 512 × 768</option>
+            <option value="768x512">Landscape · 768 × 512</option>
+          </select>
+        </label>
+
+        <label for="guidance-t2i" title="Useful on models that use classifier-free guidance; others ignore it.">Guidance scale
+          <select id="guidance-t2i"></select>
+        </label>
+
+        <label for="seed-t2i">Seed
+          <input id="seed-t2i" type="number" inputmode="numeric" min="0" max="2147483647" step="1" placeholder="Random">
+        </label>
+      </div>
+
+      <button id="run-t2i" title="Generate (Ctrl + Enter)" disabled>Generate</button>
+      <p class="hint" id="hint-t2i">Sign in with Pollinations to generate.</p>
+      <p class="responsibility">
+        You are responsible for the images you upload and create.
+        <button type="button" class="linklike" data-open="disclaimer">Details</button>
+      </p>
+
+      <p class="status" role="status" id="status-t2i"></p>
+      <div class="result" id="result-t2i"></div>
+    </div>
+  </section>
+
+  <section id="panel-i2i" role="tabpanel" aria-labelledby="tab-i2i" hidden>
+    <div class="panel-inner">
+      <label for="model-i2i">Model</label>
+      <select id="model-i2i"></select>
+      <dl class="prices" id="price-i2i"></dl>
+
+      <div class="upload-box" id="uploadBox" tabindex="0" role="button" aria-label="Choose a photo">
+        <p id="uploadText">Click to choose a photo</p>
+        <p class="upload-sub" id="uploadSub">or drop a file here, or paste an image (Ctrl + V)</p>
+        <img id="previewImg" alt="Preview" hidden>
+      </div>
+      <input type="file" id="fileInput" accept="image/*" hidden>
+      <button type="button" id="clearPhoto" class="ghost" hidden>Remove photo</button>
+      <p class="disclosure">Sent directly to Pollinations and the selected model. This app stores nothing.</p>
+
+      <label for="prompt-i2i">Prompt</label>
+      <textarea id="prompt-i2i" placeholder="Tell the AI what to change… e.g. make the background a beach at sunset"></textarea>
+
+      <button id="run-i2i" title="Edit photo (Ctrl + Enter)" disabled>Edit photo</button>
+      <p class="hint" id="hint-i2i">Sign in with Pollinations to generate.</p>
+      <p class="responsibility">
+        You are responsible for the images you upload and create.
+        <button type="button" class="linklike" data-open="disclaimer">Details</button>
+      </p>
+
+      <p class="status" role="status" id="status-i2i"></p>
+      <div class="result" id="result-i2i"></div>
+    </div>
+  </section>
+
+  <section id="panel-rates" role="tabpanel" aria-labelledby="tab-rates" hidden>
+    <div class="filters">
+      <label for="statusFilter">Status
+        <select id="statusFilter">
+          <option value="all">All</option>
+          <option value="healthy">Healthy</option>
+          <option value="issues">Issues</option>
+        </select>
+      </label>
+
+      <label class="search-label" for="search">Search
+        <input id="search" type="search" placeholder="Search models… (press /)" autocomplete="off">
+      </label>
+
+      <label for="sortBy">Sort
+        <select id="sortBy">
+          <option value="name" selected>Name: A–Z</option>
+          <option value="popular">Most popular</option>
+          <option value="newest">Newest</option>
+          <option value="price-asc">Price: low to high</option>
+          <option value="price-desc">Price: high to low</option>
+          <option value="quest">Quest first</option>
+        </select>
+      </label>
+
+      <span class="count" id="resultCount"></span>
+      <button type="button" id="clearFilters" class="ghost" hidden>Clear filters</button>
+      <button type="button" id="toggleAll" class="ghost">Collapse all</button>
+    </div>
+
+    <div id="rates-body">
+
+      <details class="rate-section" open>
+        <summary>
+          <h2>Text to image <small id="count-t2i"></small></h2>
+        </summary>
+
+        <details class="rate-group" open>
+          <summary>
+            <h3>Official <small id="gcount-t2i-official"></small></h3>
+          </summary>
+          <div class="cards" id="cards-t2i-official"></div>
+        </details>
+
+        <details class="rate-group" open>
+          <summary>
+            <h3>Community <small id="gcount-t2i-community"></small></h3>
+          </summary>
+          <p class="community-note">Community models run on third-party infrastructure. Your prompts and images are sent to that publisher.</p>
+          <div class="cards" id="cards-t2i-community"></div>
+        </details>
+      </details>
+
+      <details class="rate-section" open>
+        <summary>
+          <h2>Image to image <small id="count-i2i"></small></h2>
+        </summary>
+
+        <details class="rate-group" open>
+          <summary>
+            <h3>Official <small id="gcount-i2i-official"></small></h3>
+          </summary>
+          <div class="cards" id="cards-i2i-official"></div>
+        </details>
+
+        <details class="rate-group" open>
+          <summary>
+            <h3>Community <small id="gcount-i2i-community"></small></h3>
+          </summary>
+          <p class="community-note">Community models run on third-party infrastructure. Your prompts and images are sent to that publisher.</p>
+          <div class="cards" id="cards-i2i-community"></div>
+        </details>
+      </details>
+
+    </div>
+  </section>
+
+</main>
+
+<footer class="site-footer">
+  <p class="notice footer-notice">
+    <strong>Prices shown are Pollinations base rates.</strong> This app has developer earnings
+    enabled: your balance is charged <strong>1.25×</strong> these amounts, and
+    <strong>20% of what you spend</strong> goes to the app's developer. Quest-payable models
+    spend Quest pollen; no generation is free.
+  </p>
+
+  <div class="footer-row">
+    <a class="badge" href="https://pollinations.ai/?ref=badge" target="_blank" rel="noopener noreferrer">
+      <img src="https://raw.githubusercontent.com/pollinations/pollinations/main/packages/ui/src/brand/badge-made-with.svg"
+           alt="Made with pollinations.ai" height="36">
+    </a>
+    <p><button type="button" class="linklike" data-open="disclaimer">Disclaimer</button></p>
+  </div>
+</footer>
+
+<dialog id="disclaimer">
+  <h2>How your images are handled</h2>
+  <p>
+    This app has no server, no database, and no image hosting. It is a static page that runs
+    entirely in your browser. The only thing it stores is your Pollinations access token, in this
+    tab's session storage — cleared when you close the tab.
+  </p>
+  <p>
+    When you generate or edit an image, the request goes directly from your browser to Pollinations
+    (<code>gen.pollinations.ai</code>) and to the model you selected. If you pick a community model,
+    that request is forwarded to that publisher's own infrastructure. We never receive, store, or
+    have access to your images, prompts, or results.
+  </p>
+  <p>
+    The app requests results as inline image data, so it creates no hosted copy. Pollinations and
+    the model provider may process or retain requests under their own policies.
+  </p>
+
+  <h2>Your responsibility</h2>
+  <p>
+    You are responsible for every image you upload, generate, or edit, and for how you use the
+    result. Only upload images you have the right to use. Do not use this app to create or
+    distribute unlawful, harmful, or infringing content. Outputs may be inaccurate or unexpected,
+    and no warranty is given. Usage is charged to your own Pollinations balance — Quest-payable
+    models spend your Quest pollen, and no generation is free. This app has developer earnings
+    enabled: your balance is charged 1.25× the base rates, and 20% of what you spend here goes
+    to its developer.
+  </p>
+
+  <form method="dialog">
+    <button type="submit" id="closeDisclaimer">Close</button>
+  </form>
+</dialog>
+
+</body>
+</html>
