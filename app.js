@@ -1,4 +1,4 @@
-/* AI Photo Editor — UI state, rendering and request handling. */
+/* Pixember — UI state, rendering and request handling. */
 
 (function () {
   "use strict";

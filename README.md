@@ -1,8 +1,8 @@
-# AI Photo Editor
+# Pixember
 
 **[Open the app →](https://matsish189.github.io/ai-photo-editor/)**
 
-![The AI Photo Editor interface, showing the Text to image tab](screenshot.png)
+![The Pixember interface, showing the Text to image tab](screenshot.png)
 
 A browser-based image studio built on [Pollinations](https://pollinations.ai). Browse the live
 model catalogue, see what each request costs, and generate or edit images with any supported
