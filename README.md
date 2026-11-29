@@ -1,6 +1,6 @@
 # Pixember
 
-**[Open the app →](https://matsish189.github.io/ai-photo-editor/)**
+**[Open the app →](https://matsish189.github.io/Pixember/)**
 
 ![The Pixember interface, showing the Text to image tab](screenshot.png)
 
